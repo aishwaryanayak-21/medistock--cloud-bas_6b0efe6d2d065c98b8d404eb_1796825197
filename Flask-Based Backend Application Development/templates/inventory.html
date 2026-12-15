@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediStock | Inventory Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <div>
+            <h1>MediStock</h1>
+            <p>Medicine Inventory Management System</p>
+        </div>
+
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+    </header>
+
+    <main class="dashboard-container">
+
+        <h2>Inventory Management</h2>
+
+        <p class="dashboard-description">
+            View and manage all medicine records in your inventory.
+        </p>
+
+        <a href="/dashboard" class="add-medicine-btn">
+            Back to Home
+        </a>
+
+        <section class="dashboard-section">
+
+            <h2>Medicine Inventory</h2>
+
+            <div class="table-container">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th>Batch Number</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Expiry Date</th>
+                            <th>Category</th>
+                            <th>Unit</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="inventoryTableBody">
+                        <tr>
+                            <td colspan="8">Loading inventory...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="inventoryMessage"></p>
+
+        </section>
+
+    </main>
+
+    <script>
+
+        // Load All Medicines
+        async function loadInventory() {
+
+            const tableBody = document.getElementById("inventoryTableBody");
+            const message = document.getElementById("inventoryMessage");
+
+            try {
+
+                const response = await fetch("/api/medicines");
+
+                if (response.status === 401) {
+                    window.location.href = "/login-page";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load inventory.");
+                }
+
+                const data = await response.json();
+                const medicines = data.medicines || [];
+
+                if (medicines.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="8">No medicines available.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tableBody.innerHTML = medicines.map(medicine => `
+                    <tr>
+                        <td>${escapeHTML(medicine.medicine_name)}</td>
+                        <td>${escapeHTML(medicine.batch_number)}</td>
+                        <td>${Number(medicine.quantity)}</td>
+                        <td>${Number(medicine.price).toFixed(2)}</td>
+                        <td>${escapeHTML(medicine.expiry_date)}</td>
+                        <td>${escapeHTML(medicine.category)}</td>
+                        <td>${escapeHTML(medicine.unit)}</td>
+                        <td>
+                            <button
+                                class="view-btn"
+                                onclick="viewMedicine('${encodeURIComponent(medicine.medicine_id)}')">
+                                View
+                            </button>
+
+                            <a
+                                class="edit-btn"
+                                href="/edit-medicine/${encodeURIComponent(medicine.medicine_id)}">
+                                Edit
+                            </a>
+
+                            <button
+                                class="delete-btn"
+                                onclick="deleteMedicine('${encodeURIComponent(medicine.medicine_id)}')">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join("");
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "error";
+            }
+        }
+
+
+        // Prevent HTML Injection
+        function escapeHTML(value) {
+
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+
+        }
+
+
+        // View Medicine Details
+        async function viewMedicine(encodedId) {
+
+            const medicineId = decodeURIComponent(encodedId);
+
+            try {
+
+                const response = await fetch(
+                    `/api/medicines/${encodeURIComponent(medicineId)}`
+                );
+
+                if (response.status === 401) {
+                    window.location.href = "/login-page";
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    alert(data.message || "Unable to retrieve medicine.");
+                    return;
+                }
+
+                const medicine = data.medicine;
+
+                const details = [
+                    ["Medicine Name", medicine.medicine_name],
+                    ["Batch Number", medicine.batch_number],
+                    ["Quantity", medicine.quantity],
+                    ["Price", "â‚¹ " + Number(medicine.price).toFixed(2)],
+                    ["Expiry Date", medicine.expiry_date],
+                    ["Category", medicine.category],
+                    ["Unit", medicine.unit]
+                ];
+
+                document.getElementById("medicineDetails").innerHTML =
+                    details.map(([label, value]) => `
+                        <div class="medicine-detail-row">
+                            <span class="medicine-detail-label">
+                                ${escapeHTML(label)}
+                            </span>
+
+                            <span class="medicine-detail-value">
+                                ${escapeHTML(value)}
+                            </span>
+                        </div>
+                    `).join("");
+
+                document.getElementById("medicineModal").style.display = "flex";
+
+            } catch (error) {
+                alert("Unable to connect to the server.");
+            }
+        }
+
+
+
+function closeMedicineModal() {
+
+    document.getElementById("medicineModal").style.display = "none";
+
+    document.getElementById("modalActions").innerHTML = "";
+
+    document.getElementById("modalTitle").textContent =
+        "Medicine Details";
+
+    if (shouldReloadInventory) {
+        shouldReloadInventory = false;
+        loadInventory();
+    }
+}
+
+
+
+
+// Track whether inventory needs refreshing
+let shouldReloadInventory = false;
+
+
+// Show Delete Confirmation Modal
+function deleteMedicine(encodedId) {
+
+    const medicineId = decodeURIComponent(encodedId);
+
+    document.getElementById("modalTitle").textContent =
+        "Confirm Deletion";
+
+    document.getElementById("medicineDetails").innerHTML = `
+        <p>Are you sure you want to delete this medicine?</p>
+        <p>This action cannot be undone.</p>
+    `;
+
+    document.getElementById("modalActions").innerHTML = `
+        <button class="modal-action-btn cancel-modal-btn"
+            onclick="closeMedicineModal()">
+            Cancel
+        </button>
+
+        <button class="modal-action-btn confirm-delete-btn"
+            onclick="confirmDeleteMedicine('${encodeURIComponent(medicineId)}')">
+            Delete
+        </button>
+    `;
+
+    document.getElementById("medicineModal").style.display = "flex";
+}
+
+
+// Confirm and Delete Medicine
+async function confirmDeleteMedicine(encodedId) {
+
+    const medicineId = decodeURIComponent(encodedId);
+
+    const deleteButton = document.querySelector(".confirm-delete-btn");
+
+    if (deleteButton) {
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Deleting...";
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/medicines/${encodeURIComponent(medicineId)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.href = "/login-page";
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            document.getElementById("medicineDetails").innerHTML = `
+                <p>${escapeHTML(result.message || "Unable to delete medicine.")}</p>
+            `;
+
+            document.getElementById("modalActions").innerHTML = `
+                <button class="modal-action-btn cancel-modal-btn"
+                    onclick="closeMedicineModal()">
+                    Close
+                </button>
+            `;
+
+            document.getElementById("modalTitle").textContent =
+                "Deletion Failed";
+
+            return;
+        }
+
+        document.getElementById("modalTitle").textContent =
+            "Medicine Deleted";
+
+        document.getElementById("medicineDetails").innerHTML = `
+            <p class="modal-success">
+                ${escapeHTML(result.message || "Medicine deleted successfully!")}
+            </p>
+        `;
+
+        shouldReloadInventory = true;
+
+        document.getElementById("modalActions").innerHTML = `
+            <button class="modal-action-btn cancel-modal-btn"
+                onclick="closeMedicineModal()">
+                Done
+            </button>
+        `;
+
+    } catch (error) {
+
+        document.getElementById("modalTitle").textContent =
+            "Error";
+
+        document.getElementById("medicineDetails").innerHTML = `
+            <p>Unable to connect to the server.</p>
+        `;
+
+        document.getElementById("modalActions").innerHTML = `
+            <button class="modal-action-btn cancel-modal-btn"
+                onclick="closeMedicineModal()">
+                Close
+            </button>
+        `;
+    }
+}
+
+
+
+        // Logout
+        document.getElementById("logoutBtn")
+            .addEventListener("click", async function() {
+
+                try {
+
+                    const response = await fetch("/api/auth/logout", {
+                        method: "POST"
+                    });
+
+                    if (response.ok) {
+                        window.location.href = "/login-page";
+                    } else {
+                        alert("Unable to logout. Please try again.");
+                    }
+
+                } catch (error) {
+                    alert("Unable to connect to the server.");
+                }
+
+            });
+
+
+        // Initial Inventory Loading
+        loadInventory();
+
+    </script>
+
+
+    <!-- Medicine Details Modal -->
+    <div id="medicineModal" class="medicine-modal">
+
+        <div class="medicine-modal-content">
+
+            <div class="modal-header">
+                <h2 id="modalTitle">Medicine Details</h2>
+
+                <button
+                    class="modal-close"
+                    onclick="closeMedicineModal()">
+                    &times;
+                </button>
+            </div>
+
+            <div id="medicineDetails" class="medicine-details">
+</div>
+
+<div id="modalActions" class="modal-actions"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Close Modal When Clicking Outside -->
+    <script>
+
+        document.getElementById("medicineModal")
+            .addEventListener("click", function(event) {
+
+                if (event.target === this) {
+                    closeMedicineModal();
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>

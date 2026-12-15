@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediStock | Add Medicine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card medicine-form-card">
+
+            <h1>MediStock</h1>
+            <p class="subtitle">Medicine Inventory Management System</p>
+
+            <h2>Add New Medicine</h2>
+            <p class="description">Enter the medicine details below.</p>
+
+            <form id="medicineForm">
+
+                <div class="form-group">
+                    <label for="medicine_name">Medicine Name</label>
+                    <input type="text" id="medicine_name" placeholder="Enter medicine name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="batch_number">Batch Number</label>
+                    <input type="text" id="batch_number" placeholder="Enter batch number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" min="0" placeholder="Enter quantity" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="threshold">Minimum Stock Threshold</label>
+                    <input type="number" id="threshold" min="0" placeholder="Enter minimum stock level" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="price">Price</label>
+                    <input type="number" id="price" min="0" step="0.01" placeholder="Enter price" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiry_date">Expiry Date</label>
+                    <input type="date" id="expiry_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option value="Tablet">Tablet</option>
+                        <option value="Capsule">Capsule</option>
+                        <option value="Syrup">Syrup</option>
+                        <option value="Injection">Injection</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="unit">Unit</label>
+                    <select id="unit" required>
+                        <option value="">Select Unit</option>
+                        <option value="Strip">Strip</option>
+                        <option value="Bottle">Bottle</option>
+                        <option value="Box">Box</option>
+                        <option value="Piece">Piece</option>
+                        <option value="Pack">Pack</option>
+                    </select>
+                </div>
+
+                <button type="submit">Add Medicine</button>
+
+                <p id="message"></p>
+
+            </form>
+
+            <p class="login-link">
+                <a href="/dashboard">Back to Home</a>
+            </p>
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("medicineForm").addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const message = document.getElementById("message");
+
+            const medicineData = {
+                medicine_name: document.getElementById("medicine_name").value.trim(),
+                batch_number: document.getElementById("batch_number").value.trim(),
+                quantity: Number(document.getElementById("quantity").value),
+                threshold: Number(document.getElementById("threshold").value),
+                price: Number(document.getElementById("price").value),
+                expiry_date: document.getElementById("expiry_date").value,
+                category: document.getElementById("category").value,
+                unit: document.getElementById("unit").value
+            };
+
+            try {
+                const response = await fetch("/api/medicines", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(medicineData)
+                });
+
+                const result = await response.json();
+
+                if (response.status === 401) {
+                    window.location.href = "/login-page";
+                    return;
+                }
+
+                message.textContent = result.message;
+                message.className = response.ok ? "success" : "error";
+
+                if (response.ok) {
+                    document.getElementById("medicineForm").reset();
+                }
+
+            } catch (error) {
+                message.textContent = "Unable to connect to the server.";
+                message.className = "error";
+            }
+        });
+    </script>
+
+</body>
+</html>

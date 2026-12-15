@@ -1,0 +1,599 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e8f4ff, #dce8f5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-container {
+    width: 100%;
+    padding: 20px;
+}
+
+.auth-card {
+    max-width: 420px;
+    margin: auto;
+    padding: 35px;
+    background: white;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+}
+
+h1 {
+    text-align: center;
+    color: #1769aa;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #222;
+    margin-bottom: 8px;
+}
+
+.description {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    color: #333;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #1769aa;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #1769aa;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #105487;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 14px;
+}
+
+a {
+    color: #1769aa;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.success {
+    color: green;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.error {
+    color: red;
+    margin-top: 15px;
+    text-align: center;
+}
+
+
+/* ============================= */
+/* MEDISTOCK DASHBOARD */
+/* ============================= */
+
+.dashboard-body {
+    display: block;
+    min-height: 100vh;
+    background: #f4f7fb;
+}
+
+.dashboard-header {
+    background: #1769aa;
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard-header h1 {
+    color: white;
+    text-align: left;
+    margin-bottom: 5px;
+}
+
+.dashboard-header p {
+    font-size: 14px;
+    color: #e5f1ff;
+}
+
+.logout-btn {
+    width: auto;
+    padding: 10px 22px;
+    background: white;
+    color: #1769aa;
+}
+
+.logout-btn:hover {
+    background: #e8f4ff;
+}
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 25px;
+}
+
+.dashboard-container > h2 {
+    font-size: 26px;
+    color: #222;
+}
+
+.dashboard-description {
+    color: #777;
+    margin: 10px 0 30px;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    border-left: 5px solid #1769aa;
+}
+
+.dashboard-card h3 {
+    color: #666;
+    font-size: 15px;
+    margin-bottom: 18px;
+}
+
+.dashboard-card p {
+    color: #1769aa;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.dashboard-card small {
+    display: block;
+    margin-top: 8px;
+    color: #888;
+}
+
+.dashboard-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-section h2 {
+    color: #1769aa;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.medicine-list {
+    padding-left: 20px;
+}
+
+.medicine-list li {
+    padding: 12px 5px;
+    border-bottom: 1px solid #eee;
+    color: #444;
+    line-height: 1.6;
+}
+
+#dashboardMessage {
+    margin-top: 15px;
+}
+
+/* Responsive layout */
+@media (max-width: 900px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-header {
+        padding: 18px;
+    }
+
+    .dashboard-container {
+        padding: 0 15px;
+    }
+}
+
+
+/* ============================= */
+/* ADD MEDICINE FORM */
+/* ============================= */
+
+.medicine-form-card {
+    max-width: 550px;
+}
+
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+}
+
+select:focus {
+    border-color: #1769aa;
+}
+
+.medicine-form-card input:focus {
+    border-color: #1769aa;
+}
+
+.medicine-form-card button {
+    margin-top: 8px;
+}
+
+@media (max-width: 550px) {
+    .medicine-form-card {
+        padding: 22px;
+    }
+}
+
+.add-medicine-btn {
+    display: inline-block;
+    background: #1769aa;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.add-medicine-btn:hover {
+    background: #0e4f85;
+}
+
+
+/* ============================= */
+/* INVENTORY MANAGEMENT PAGE */
+/* ============================= */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.inventory-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    background: #ffffff;
+}
+
+.inventory-table thead {
+    background: #1769aa;
+    color: white;
+}
+
+.inventory-table th {
+    padding: 16px 14px;
+    text-align: left;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.inventory-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #eeeeee;
+    font-size: 14px;
+    color: #333333;
+    white-space: nowrap;
+}
+
+.inventory-table tbody tr:hover {
+    background: #f2f7fc;
+}
+
+.inventory-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.view-btn {
+    background: #1769aa;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.view-btn:hover {
+    background: #0e4f85;
+}
+
+.dashboard-section {
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    .table-container {
+        border-radius: 8px;
+    }
+
+    .inventory-table th,
+    .inventory-table td {
+        padding: 12px 10px;
+    }
+}
+
+.edit-btn {
+    display: inline-block;
+    background: #198754;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+.edit-btn:hover {
+    background: #146c43;
+}
+
+
+/* Delete Medicine Button */
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 5px;
+}
+
+.delete-btn:hover {
+    background: #b02a37;
+}
+
+
+/* Inventory Table Width */
+.inventory-table {
+    min-width: 780px;
+    table-layout: auto;
+}
+
+/* Actions Column */
+.inventory-table th:last-child,
+.inventory-table td:last-child {
+    min-width: 155px;
+    width: 155px;
+    white-space: nowrap;
+}
+
+/* Compact Action Buttons */
+.view-btn,
+.edit-btn,
+.delete-btn {
+    display: inline-block;
+    padding: 6px 8px;
+    margin: 1px;
+    min-width: unset;
+    font-size: 12px;
+    line-height: 1.2;
+    border-radius: 5px;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+
+/* Medicine Details Modal */
+
+.medicine-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.medicine-modal-content {
+    background: #ffffff;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Medicine Modal Header */
+.modal-header {
+    background: #1769aa;
+    color: white;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.modal-header h2 {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1.3;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.modal-close {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0;
+    margin: 0 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+
+.medicine-details {
+    padding: 22px;
+}
+
+.medicine-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eeeeee;
+    font-size: 14px;
+}
+
+.medicine-detail-row:last-child {
+    border-bottom: none;
+}
+
+.medicine-detail-label {
+    color: #666666;
+    font-weight: 600;
+}
+
+.medicine-detail-value {
+    color: #222222;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .medicine-modal-content {
+        max-width: 100%;
+    }
+}
+
+
+/* Modal Action Buttons */
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 22px 22px;
+}
+
+.modal-action-btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cancel-modal-btn {
+    background: #e9ecef;
+    color: #333;
+}
+
+.confirm-delete-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.confirm-delete-btn:hover {
+    background: #b02a37;
+}
+
+.cancel-modal-btn:hover {
+    background: #d6d8db;
+}
+
+.modal-success {
+    color: #198754;
+    font-weight: 600;
+    padding: 15px 22px;
+}

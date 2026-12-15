@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediStock | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <div>
+            <h1>MediStock</h1>
+            <p>Medicine Inventory Management System</p>
+        </div>
+
+        <button id="logoutBtn" class="logout-btn">Logout</button>
+    </header>
+
+    <main class="dashboard-container">
+
+        <h2>Inventory Overview</h2>
+        <p class="dashboard-description">
+            Monitor your medicine inventory and stock information.
+        </p>
+        <a href="/add-medicine" class="add-medicine-btn">
+            + Add New Medicine
+        </a>
+
+        <!-- Summary Cards -->
+        <section class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h3>Total Medicines</h3>
+                <p id="totalMedicines">--</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Low-Stock Items</h3>
+                <p id="lowStockCount">--</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Expiring Medicines</h3>
+                <p id="expiringCount">--</p>
+                <small>Within 30 days</small>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Total Stock Units</h3>
+                <p id="totalStock">--</p>
+            </div>
+
+        </section>
+
+        <!-- Low Stock Section -->
+        <section class="dashboard-section">
+            <h2>Low-Stock Medicines</h2>
+            <div id="lowStockList">
+                Loading low-stock medicines...
+            </div>
+        </section>
+
+        <!-- Expiring Medicines Section -->
+        <section class="dashboard-section">
+            <h2>Expiring Medicines</h2>
+            <div id="expiringList">
+                Loading expiring medicines...
+            </div>
+        </section>
+
+        <p id="dashboardMessage"></p>
+
+    </main>
+
+    <script>
+        async function loadDashboard() {
+
+            const message = document.getElementById("dashboardMessage");
+
+            try {
+                const [inventoryResponse, lowStockResponse] = await Promise.all([
+                    fetch("/api/medicines"),
+                    fetch("/api/medicines/low-stock")
+                ]);
+
+                if (inventoryResponse.status === 401 ||
+                    lowStockResponse.status === 401) {
+                    window.location.href = "/login-page";
+                    return;
+                }
+
+                if (!inventoryResponse.ok || !lowStockResponse.ok) {
+                    throw new Error("Unable to retrieve inventory information.");
+                }
+
+                const inventoryData = await inventoryResponse.json();
+                const lowStockData = await lowStockResponse.json();
+
+                const medicines = inventoryData.medicines || [];
+                const lowStockMedicines = lowStockData.medicines || [];
+
+                // Total medicines
+                document.getElementById("totalMedicines").textContent =
+                    medicines.length;
+
+                // Low-stock count
+                document.getElementById("lowStockCount").textContent =
+                    lowStockMedicines.length;
+
+                // Total stock units
+                const totalStock = medicines.reduce((total, medicine) => {
+                    return total + Number(medicine.quantity || 0);
+                }, 0);
+
+                document.getElementById("totalStock").textContent =
+                    totalStock;
+
+                // Find medicines expiring within the next 30 days
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                const thirtyDaysLater = new Date(today);
+                thirtyDaysLater.setDate(today.getDate() + 30);
+
+                const expiringMedicines = medicines.filter(medicine => {
+                    const expiryDate = new Date(
+                        medicine.expiry_date + "T00:00:00"
+                    );
+
+                    return expiryDate >= today &&
+                           expiryDate <= thirtyDaysLater;
+                });
+
+                document.getElementById("expiringCount").textContent =
+                    expiringMedicines.length;
+
+                // Display low-stock medicines
+                const lowStockList = document.getElementById("lowStockList");
+
+                if (lowStockMedicines.length === 0) {
+                    lowStockList.textContent = "No low-stock medicines found.";
+                } else {
+                    lowStockList.innerHTML = `
+                        <ul class="medicine-list">
+                            ${lowStockMedicines.map(medicine => `
+                                <li>
+                                    <strong>${escapeHTML(medicine.medicine_name)}</strong>
+                                    - Quantity: ${Number(medicine.quantity)}
+                                    - Threshold: ${Number(medicine.threshold)}
+                                </li>
+                            `).join("")}
+                        </ul>
+                    `;
+                }
+
+                // Display expiring medicines
+                const expiringList = document.getElementById("expiringList");
+
+                if (expiringMedicines.length === 0) {
+                    expiringList.textContent =
+                        "No medicines expiring within 30 days.";
+                } else {
+                    expiringList.innerHTML = `
+                        <ul class="medicine-list">
+                            ${expiringMedicines.map(medicine => `
+                                <li>
+                                    <strong>${escapeHTML(medicine.medicine_name)}</strong>
+                                    - Expiry Date: ${escapeHTML(medicine.expiry_date)}
+                                </li>
+                            `).join("")}
+                        </ul>
+                    `;
+                }
+
+                message.textContent = "";
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "error";
+            }
+        }
+
+        // Safely display text received from the inventory
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        // Logout
+        document.getElementById("logoutBtn").addEventListener("click", async function() {
+
+            try {
+                const response = await fetch("/api/auth/logout", {
+                    method: "POST"
+                });
+
+                if (response.ok) {
+                    window.location.href = "/login-page";
+                } else {
+                    alert("Unable to logout. Please try again.");
+                }
+
+            } catch (error) {
+                alert("Unable to connect to the server.");
+            }
+        });
+
+        // Load dashboard information
+        loadDashboard();
+    </script>
+
+</body>
+</html>
