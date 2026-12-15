@@ -143,37 +143,127 @@
         }
 
 
-        // Reduce Medicine Stock
-async function reduceStock(encodedId) {
+        
+// Reduce Stock Modal
+let activeReduceMedicineId = null;
+let pendingReduceQuantity = 0;
+let toastTimer = null;
 
-    const medicineId = decodeURIComponent(encodedId);
 
-    const quantity = prompt("Enter quantity to reduce:");
+// Show Toast Notification
+function showToast(message, type = "success") {
 
-    if (quantity === null) return;
+    const toast = document.getElementById("toastNotification");
 
-    const reduceQuantity = Number(quantity);
+    clearTimeout(toastTimer);
 
-    if (!Number.isInteger(reduceQuantity) || reduceQuantity <= 0) {
-        alert("Please enter a valid positive whole number.");
+    toast.textContent = message;
+    toast.className = `toast-notification ${type} show`;
+
+    toastTimer = setTimeout(() => {
+        toast.className = "toast-notification";
+    }, 3500);
+}
+
+
+// Open Reduce Stock Modal
+function reduceStock(encodedId) {
+
+    activeReduceMedicineId = decodeURIComponent(encodedId);
+
+    document.getElementById("reduceStockTitle").textContent =
+        "Reduce Stock";
+
+    document.getElementById("reduceStockContent").innerHTML = `
+        <p>Enter the quantity you want to reduce.</p>
+
+        <label for="reduceQuantityInput">
+            Quantity to Reduce
+        </label>
+
+        <input
+            type="number"
+            id="reduceQuantityInput"
+            min="1"
+            step="1"
+            placeholder="Enter quantity"
+            class="form-input">
+    `;
+
+    document.getElementById("reduceStockActions").innerHTML = `
+        <button class="modal-action-btn cancel-modal-btn"
+            onclick="closeReduceStockModal()">
+            Cancel
+        </button>
+
+        <button class="modal-action-btn confirm-delete-btn"
+            onclick="continueReduceStock()">
+            Continue
+        </button>
+    `;
+
+    document.getElementById("reduceStockModal").style.display = "flex";
+}
+
+
+// Validate Quantity and Show Confirmation
+function continueReduceStock() {
+
+    const input = document.getElementById("reduceQuantityInput");
+    const quantity = Number(input.value);
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+        showToast("Please enter a valid positive whole number.", "error");
+        input.focus();
         return;
     }
 
-    if (!confirm(`Are you sure you want to reduce stock by ${reduceQuantity}?`)) {
-        return;
-    }
+    pendingReduceQuantity = quantity;
+
+    document.getElementById("reduceStockTitle").textContent =
+        "Confirm Stock Reduction";
+
+    document.getElementById("reduceStockContent").innerHTML = `
+        <p>Are you sure you want to reduce stock by
+        <strong>${pendingReduceQuantity}</strong> units?</p>
+        <p>This action will update the medicine quantity.</p>
+    `;
+
+    document.getElementById("reduceStockActions").innerHTML = `
+        <button class="modal-action-btn cancel-modal-btn"
+            onclick="closeReduceStockModal()">
+            Cancel
+        </button>
+
+        <button class="modal-action-btn confirm-delete-btn"
+            onclick="confirmReduceStock()">
+            Confirm Reduction
+        </button>
+    `;
+}
+
+
+// Confirm and Submit Stock Reduction
+async function confirmReduceStock() {
+
+    const confirmButton = document.querySelector(
+        "#reduceStockActions .confirm-delete-btn"
+    );
+
+    confirmButton.disabled = true;
+    confirmButton.textContent = "Processing...";
 
     try {
 
         const response = await fetch(
-            `/api/medicines/${encodeURIComponent(medicineId)}/reduce-stock`,
+            `/api/medicines/${encodeURIComponent(activeReduceMedicineId)}/reduce-stock`,
             {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    quantity: reduceQuantity
+                    quantity: pendingReduceQuantity
                 })
             }
         );
@@ -186,17 +276,44 @@ async function reduceStock(encodedId) {
         const result = await response.json();
 
         if (!response.ok) {
-            alert(result.message || "Unable to reduce stock.");
+            showToast(
+                result.message || "Unable to reduce stock.",
+                "error"
+            );
+
+            confirmButton.disabled = false;
+            confirmButton.textContent = "Confirm Reduction";
             return;
         }
 
-        alert(result.message);
+        closeReduceStockModal();
+
+        showToast(
+            result.message || "Stock reduced successfully!",
+            "success"
+        );
+
         loadInventory();
 
     } catch (error) {
-        alert("Unable to connect to the server.");
+
+        showToast("Unable to connect to the server.", "error");
+
+        confirmButton.disabled = false;
+        confirmButton.textContent = "Confirm Reduction";
     }
 }
+
+
+// Close Reduce Stock Modal
+function closeReduceStockModal() {
+
+    document.getElementById("reduceStockModal").style.display = "none";
+
+    activeReduceMedicineId = null;
+    pendingReduceQuantity = 0;
+}
+
         
         // Prevent HTML Injection
         function escapeHTML(value) {
@@ -241,7 +358,7 @@ async function reduceStock(encodedId) {
                     ["Medicine Name", medicine.medicine_name],
                     ["Batch Number", medicine.batch_number],
                     ["Quantity", medicine.quantity],
-                    ["Price", "â‚¹ " + Number(medicine.price).toFixed(2)],
+                    ["Price", "₹ " + Number(medicine.price).toFixed(2)],
                     ["Expiry Date", medicine.expiry_date],
                     ["Category", medicine.category],
                     ["Unit", medicine.unit]
@@ -432,6 +549,63 @@ async function confirmDeleteMedicine(encodedId) {
         loadInventory();
 
     </script>
+
+
+<!-- Reduce Stock Modal -->
+<div id="reduceStockModal" class="medicine-modal">
+
+    <div class="medicine-modal-content">
+
+        <div class="modal-header">
+            <h2 id="reduceStockTitle">Reduce Stock</h2>
+
+            <button
+                class="modal-close"
+                onclick="closeReduceStockModal()">
+                &times;
+            </button>
+        </div>
+
+        <div class="medicine-details" id="reduceStockContent">
+
+            <p>Enter the quantity you want to reduce.</p>
+
+            <label for="reduceQuantityInput">
+                Quantity to Reduce
+            </label>
+
+            <input
+                type="number"
+                id="reduceQuantityInput"
+                min="1"
+                step="1"
+                placeholder="Enter quantity"
+                class="form-input">
+
+        </div>
+
+        <div id="reduceStockActions" class="modal-actions">
+
+            <button
+                class="modal-action-btn cancel-modal-btn"
+                onclick="closeReduceStockModal()">
+                Cancel
+            </button>
+
+            <button
+                class="modal-action-btn confirm-delete-btn"
+                onclick="confirmReduceStock()">
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Toast Notification -->
+<div id="toastNotification" class="toast-notification"></div>
 
 
     <!-- Medicine Details Modal -->
