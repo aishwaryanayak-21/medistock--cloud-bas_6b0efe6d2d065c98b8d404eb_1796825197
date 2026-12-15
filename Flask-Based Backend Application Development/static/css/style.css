@@ -598,20 +598,27 @@ select:focus {
     padding: 15px 22px;
 }
 
-
 /* Uniform inventory action buttons */
 .inventory-actions {
     white-space: nowrap;
 }
 
 .inventory-actions .action-btn {
-    display: inline-block;
-    padding: 6px 9px;
-    font-size: 11px;
-    line-height: 1.2;
-    min-width: 75px;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 85px;
+    min-width: 85px;
+    height: 30px;
+    padding: 0 5px;
     margin: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
     box-sizing: border-box;
     vertical-align: middle;
 }
