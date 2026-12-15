@@ -597,3 +597,21 @@ select:focus {
     font-weight: 600;
     padding: 15px 22px;
 }
+
+
+/* Uniform inventory action buttons */
+.inventory-actions {
+    white-space: nowrap;
+}
+
+.inventory-actions .action-btn {
+    display: inline-block;
+    padding: 6px 9px;
+    font-size: 11px;
+    line-height: 1.2;
+    min-width: 75px;
+    text-align: center;
+    margin: 2px;
+    box-sizing: border-box;
+    vertical-align: middle;
+}

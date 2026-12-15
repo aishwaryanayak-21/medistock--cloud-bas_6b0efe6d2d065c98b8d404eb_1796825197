@@ -106,34 +106,33 @@
                         <td>${escapeHTML(medicine.expiry_date)}</td>
                         <td>${escapeHTML(medicine.category)}</td>
                         <td>${escapeHTML(medicine.unit)}</td>
-                        <td>
+                        
+<td class="inventory-actions">
     <button
-        class="view-btn"
-        style="padding: 5px 8px; font-size: 12px;"
+        class="view-btn action-btn"
         onclick="viewMedicine('${encodeURIComponent(medicine.medicine_id)}')">
         View
     </button>
 
     <a
-        class="edit-btn"
+        class="edit-btn action-btn"
         href="/edit-medicine/${encodeURIComponent(medicine.medicine_id)}">
         Edit
     </a>
 
     <button
-        class="reduce-stock-btn"
-        style="padding: 5px 8px; font-size: 12px;"
+        class="reduce-stock-btn action-btn"
         onclick="reduceStock('${encodeURIComponent(medicine.medicine_id)}')">
         Reduce Stock
     </button>
 
     <button
-        class="delete-btn"
-        style="padding: 5px 8px; font-size: 12px;"
+        class="delete-btn action-btn"
         onclick="deleteMedicine('${encodeURIComponent(medicine.medicine_id)}')">
         Delete
     </button>
 </td>
+
                     </tr>
                 `).join("");
 
