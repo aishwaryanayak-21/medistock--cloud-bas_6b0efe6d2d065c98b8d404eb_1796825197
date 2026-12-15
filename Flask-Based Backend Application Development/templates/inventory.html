@@ -107,24 +107,33 @@
                         <td>${escapeHTML(medicine.category)}</td>
                         <td>${escapeHTML(medicine.unit)}</td>
                         <td>
-                            <button
-                                class="view-btn"
-                                onclick="viewMedicine('${encodeURIComponent(medicine.medicine_id)}')">
-                                View
-                            </button>
+    <button
+        class="view-btn"
+        style="padding: 5px 8px; font-size: 12px;"
+        onclick="viewMedicine('${encodeURIComponent(medicine.medicine_id)}')">
+        View
+    </button>
 
-                            <a
-                                class="edit-btn"
-                                href="/edit-medicine/${encodeURIComponent(medicine.medicine_id)}">
-                                Edit
-                            </a>
+    <a
+        class="edit-btn"
+        href="/edit-medicine/${encodeURIComponent(medicine.medicine_id)}">
+        Edit
+    </a>
 
-                            <button
-                                class="delete-btn"
-                                onclick="deleteMedicine('${encodeURIComponent(medicine.medicine_id)}')">
-                                Delete
-                            </button>
-                        </td>
+    <button
+        class="reduce-stock-btn"
+        style="padding: 5px 8px; font-size: 12px;"
+        onclick="reduceStock('${encodeURIComponent(medicine.medicine_id)}')">
+        Reduce Stock
+    </button>
+
+    <button
+        class="delete-btn"
+        style="padding: 5px 8px; font-size: 12px;"
+        onclick="deleteMedicine('${encodeURIComponent(medicine.medicine_id)}')">
+        Delete
+    </button>
+</td>
                     </tr>
                 `).join("");
 
@@ -135,6 +144,61 @@
         }
 
 
+        // Reduce Medicine Stock
+async function reduceStock(encodedId) {
+
+    const medicineId = decodeURIComponent(encodedId);
+
+    const quantity = prompt("Enter quantity to reduce:");
+
+    if (quantity === null) return;
+
+    const reduceQuantity = Number(quantity);
+
+    if (!Number.isInteger(reduceQuantity) || reduceQuantity <= 0) {
+        alert("Please enter a valid positive whole number.");
+        return;
+    }
+
+    if (!confirm(`Are you sure you want to reduce stock by ${reduceQuantity}?`)) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/api/medicines/${encodeURIComponent(medicineId)}/reduce-stock`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    quantity: reduceQuantity
+                })
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.href = "/login-page";
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Unable to reduce stock.");
+            return;
+        }
+
+        alert(result.message);
+        loadInventory();
+
+    } catch (error) {
+        alert("Unable to connect to the server.");
+    }
+}
+        
         // Prevent HTML Injection
         function escapeHTML(value) {
 
